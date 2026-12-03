@@ -12,13 +12,12 @@ import "HintModel.js" as HintModel
 // shortcuts (Alt + ← in a browser) beside Omarchy's window controls.
 //
 // Hyprland owns the keyboard, so the shell cannot see a bare Super press by
-// itself. This service registers three Hyprland global shortcuts, and
-// keybind-hint.lua fires them; InstallHook.sh makes the user's bindings.lua load it. The hook
-// is deliberately not injected at runtime: re-binding keys in a live compositor
-// with `hyprctl eval` crashed Hyprland.
-//   down   - Super pressed
-//   up     - Super released
-//   cancel - any other key pressed while Super is held
+// itself. keybind-hint.lua watches the keys and times the hold; this service
+// reacts to its global shortcuts. InstallHook.sh makes the user's bindings.lua
+// load that file. The hook is deliberately not injected at runtime:
+// re-binding keys in a live compositor with `hyprctl eval` crashed Hyprland.
+//   down   - Super held alone for the hold time (show the card)
+//   up     - Super released, or another key pressed (hide it)
 Item {
   id: root
 
@@ -27,7 +26,6 @@ Item {
   property var manifest: null
 
   readonly property string appId: "keybind-hint"
-  readonly property int holdMs: 2000
   readonly property string home: Quickshell.env("HOME")
 
   property bool superHeld: false
@@ -76,16 +74,16 @@ Item {
 
   // ------------------------------------------------------------ lifecycle
 
+  // keybind-hint.lua fires "down" once Super has been held alone long enough.
   function superDown() {
     root.superHeld = true
     root.shown = false
     root.loadBinds()
-    holdTimer.restart()
+    cursorA.running = true
   }
 
   function superRelease() {
     root.superHeld = false
-    holdTimer.stop()
     settleTimer.stop()
     hideTimer.stop()
     root.shown = false
@@ -100,16 +98,8 @@ Item {
   }
 
   // Super held while dragging a window with the mouse is not a request for
-  // help: only a still pointer counts. Sampled twice, 300ms apart, just before
-  // the hold completes, so nothing is spawned for an ordinary Super tap.
-  Timer {
-    id: holdTimer
-    interval: root.holdMs - 300
-    onTriggered: {
-      cursorA.running = true
-    }
-  }
-
+  // help: only a still pointer counts. Sampled twice, 300ms apart, so nothing
+  // is spawned for an ordinary Super tap.
   Timer {
     id: settleTimer
     interval: 300
@@ -157,13 +147,6 @@ Item {
     appid: root.appId
     name: "up"
     description: "Super released"
-    onPressed: root.superRelease()
-  }
-
-  GlobalShortcut {
-    appid: root.appId
-    name: "cancel"
-    description: "Another key was pressed while Super was held"
     onPressed: root.superRelease()
   }
 
