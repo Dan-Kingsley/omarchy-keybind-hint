@@ -1,0 +1,37 @@
+#!/bin/bash
+# Prints the user's Hyprland keybindings as JSON Lines, one object per bind:
+#   {"chord":"SUPER SHIFT + F","desc":"File manager","type":"exec","cmd":"omarchy-launch-nautilus"}
+#
+# The data comes from `omarchy-menu-keybindings`, which already merges Omarchy's
+# default Lua binds with the user's bindings.lua. Running it with --print warms
+# its record cache; the cache holds the dispatcher and command columns that
+# --print drops. Nothing is written by this script and nothing is sent anywhere.
+set -u
+
+cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/omarchy"
+
+command -v omarchy-menu-keybindings >/dev/null 2>&1 || exit 0
+omarchy-menu-keybindings --print >/dev/null 2>&1 || true
+
+records=$(ls -t "$cache_dir"/keybindings-*.records 2>/dev/null | head -n 1)
+
+if [[ -n $records && -s $records ]]; then
+  # "<chords padded>  → <description>\t<type>\t<command>"
+  jq -R -c '
+    split("\t") as $f
+    | ($f[0] | split(" → ")) as $head
+    | select(($head | length) >= 2)
+    | {
+        chord: ($head[0] | gsub("^\\s+|\\s+$"; "") | gsub("\\s+"; " ")),
+        desc: ($head[1:] | join(" → ")),
+        type: ($f[1] // ""),
+        cmd: ($f[2:] | join("\t"))
+      }
+  ' "$records"
+else
+  omarchy-menu-keybindings --print 2>/dev/null | jq -R -c '
+    split(" → ") as $head
+    | select(($head | length) >= 2)
+    | { chord: ($head[0] | gsub("^\\s+|\\s+$"; "") | gsub("\\s+"; " ")), desc: ($head[1:] | join(" → ")), type: "", cmd: "" }
+  '
+fi

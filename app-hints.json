@@ -1,0 +1,391 @@
+[
+  {
+    "name": "Neovim",
+    "match": "^$",
+    "matchTitle": "(^|[ \\[(-])n?vim( |$|\\))",
+    "hints": [
+      [
+        "Space Space",
+        "Find file"
+      ],
+      [
+        "Space /",
+        "Search project (grep)"
+      ],
+      [
+        "Space e",
+        "File explorer"
+      ],
+      [
+        "Space b b",
+        "Switch buffer"
+      ],
+      [
+        "Shift + H / L",
+        "Previous / next buffer"
+      ],
+      [
+        "g d",
+        "Go to definition"
+      ],
+      [
+        "K",
+        "Hover documentation"
+      ],
+      [
+        "Space c a",
+        "Code actions"
+      ],
+      [
+        "Space g g",
+        "Lazygit"
+      ],
+      [
+        "Space q q",
+        "Quit all"
+      ]
+    ]
+  },
+  {
+    "name": "Browser",
+    "match": "^(chromium|chromium-browser|google-chrome|brave-browser|brave|vivaldi|microsoft-edge|org\\.chromium\\.Chromium)$",
+    "hints": [
+      [
+        "Alt + ←",
+        "Back"
+      ],
+      [
+        "Alt + →",
+        "Forward"
+      ],
+      [
+        "Ctrl + L",
+        "Focus the address bar"
+      ],
+      [
+        "Ctrl + T",
+        "New tab"
+      ],
+      [
+        "Ctrl + W",
+        "Close tab"
+      ],
+      [
+        "Ctrl + Shift + T",
+        "Reopen closed tab"
+      ],
+      [
+        "Ctrl + Tab",
+        "Next tab"
+      ],
+      [
+        "Ctrl + 1…8",
+        "Jump to tab"
+      ],
+      [
+        "Ctrl + F",
+        "Find in page"
+      ],
+      [
+        "Ctrl + R",
+        "Reload"
+      ],
+      [
+        "Ctrl + D",
+        "Bookmark page"
+      ],
+      [
+        "F12",
+        "Developer tools"
+      ]
+    ]
+  },
+  {
+    "name": "Firefox",
+    "match": "^(firefox|firefox-esr|librewolf|zen)$",
+    "hints": [
+      [
+        "Alt + ←",
+        "Back"
+      ],
+      [
+        "Alt + →",
+        "Forward"
+      ],
+      [
+        "Ctrl + L",
+        "Focus the address bar"
+      ],
+      [
+        "Ctrl + T",
+        "New tab"
+      ],
+      [
+        "Ctrl + W",
+        "Close tab"
+      ],
+      [
+        "Ctrl + Shift + T",
+        "Reopen closed tab"
+      ],
+      [
+        "Ctrl + F",
+        "Find in page"
+      ],
+      [
+        "Ctrl + Shift + P",
+        "Private window"
+      ],
+      [
+        "F12",
+        "Developer tools"
+      ]
+    ]
+  },
+  {
+    "name": "Web app",
+    "match": "^(chrome|chromium)-.*-Default$",
+    "hints": [
+      [
+        "Alt + ←",
+        "Back"
+      ],
+      [
+        "Alt + →",
+        "Forward"
+      ],
+      [
+        "Ctrl + R",
+        "Reload"
+      ],
+      [
+        "Ctrl + F",
+        "Find in page"
+      ],
+      [
+        "Ctrl + +",
+        "Zoom in"
+      ],
+      [
+        "Ctrl + -",
+        "Zoom out"
+      ],
+      [
+        "Ctrl + 0",
+        "Reset zoom"
+      ]
+    ]
+  },
+  {
+    "name": "Terminal",
+    "match": "^(Alacritty|alacritty|kitty|com\\.mitchellh\\.ghostty|ghostty|foot|org\\.omarchy\\.terminal|xterm-kitty)$",
+    "hints": [
+      [
+        "Ctrl + R",
+        "Search command history"
+      ],
+      [
+        "Ctrl + T",
+        "Fuzzy-find a file (fzf)"
+      ],
+      [
+        "Alt + C",
+        "Fuzzy-find a directory (fzf)"
+      ],
+      [
+        "Ctrl + A",
+        "Start of line"
+      ],
+      [
+        "Ctrl + E",
+        "End of line"
+      ],
+      [
+        "Ctrl + W",
+        "Delete previous word"
+      ],
+      [
+        "Ctrl + U",
+        "Delete to start of line"
+      ],
+      [
+        "Ctrl + L",
+        "Clear the screen"
+      ],
+      [
+        "Ctrl + C",
+        "Interrupt the running command"
+      ],
+      [
+        "Ctrl + D",
+        "Exit the shell"
+      ],
+      [
+        "Super + Alt + K",
+        "Show tmux keybindings"
+      ]
+    ]
+  },
+  {
+    "name": "File manager",
+    "match": "^(org\\.gnome\\.Nautilus|nautilus|thunar|dolphin|org\\.kde\\.dolphin)$",
+    "hints": [
+      [
+        "Alt + ←",
+        "Back"
+      ],
+      [
+        "Alt + →",
+        "Forward"
+      ],
+      [
+        "Alt + ↑",
+        "Parent folder"
+      ],
+      [
+        "Ctrl + L",
+        "Type a path"
+      ],
+      [
+        "Ctrl + H",
+        "Show hidden files"
+      ],
+      [
+        "Ctrl + Shift + N",
+        "New folder"
+      ],
+      [
+        "F2",
+        "Rename"
+      ],
+      [
+        "Ctrl + F",
+        "Search"
+      ],
+      [
+        "Ctrl + T",
+        "New tab"
+      ],
+      [
+        "Space",
+        "Preview file"
+      ]
+    ]
+  },
+  {
+    "name": "VS Code",
+    "match": "^(code|Code|code-oss|cursor|Cursor|VSCodium)$",
+    "hints": [
+      [
+        "Ctrl + P",
+        "Quick open file"
+      ],
+      [
+        "Ctrl + Shift + P",
+        "Command palette"
+      ],
+      [
+        "Ctrl + B",
+        "Toggle sidebar"
+      ],
+      [
+        "Ctrl + `",
+        "Toggle terminal"
+      ],
+      [
+        "Ctrl + Shift + F",
+        "Search in files"
+      ],
+      [
+        "Alt + ←",
+        "Navigate back"
+      ],
+      [
+        "F12",
+        "Go to definition"
+      ],
+      [
+        "F2",
+        "Rename symbol"
+      ],
+      [
+        "Ctrl + /",
+        "Toggle comment"
+      ]
+    ]
+  },
+  {
+    "name": "Obsidian",
+    "match": "^obsidian$",
+    "hints": [
+      [
+        "Ctrl + O",
+        "Quick switcher"
+      ],
+      [
+        "Ctrl + P",
+        "Command palette"
+      ],
+      [
+        "Ctrl + N",
+        "New note"
+      ],
+      [
+        "Ctrl + E",
+        "Toggle edit / preview"
+      ],
+      [
+        "Alt + ←",
+        "Back"
+      ],
+      [
+        "Alt + →",
+        "Forward"
+      ]
+    ]
+  },
+  {
+    "name": "Media player",
+    "match": "^(mpv|vlc|org\\.videolan\\.VLC|spotify|Spotify)$",
+    "hints": [
+      [
+        "Space",
+        "Play / pause"
+      ],
+      [
+        "←  /  →",
+        "Seek"
+      ],
+      [
+        "F",
+        "Full screen"
+      ],
+      [
+        "M",
+        "Mute"
+      ]
+    ]
+  },
+  {
+    "name": "System monitor",
+    "match": "^(btop|btop\\+\\+)$",
+    "hints": [
+      [
+        "F",
+        "Filter processes"
+      ],
+      [
+        "K",
+        "Kill selected process"
+      ],
+      [
+        "Esc",
+        "Menu"
+      ],
+      [
+        "Q",
+        "Quit"
+      ]
+    ]
+  }
+]

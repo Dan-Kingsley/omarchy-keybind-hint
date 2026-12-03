@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.dankingsley.keybind-hint",
+  "name": "Keybind Hint",
+  "version": "0.1.0",
+  "author": "Dan Kingsley",
+  "license": "MIT",
+  "description": "Learn your Omarchy keybinds: the menu shows each item's shortcut, and holding Super for two seconds lists the shortcuts for the focused app.",
+  "kinds": [
+    "menu",
+    "service"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "menu": "Menu.qml",
+    "service": "Service.qml"
+  },
+  "omarchy": {
+    "clonedFrom": "omarchy.menu"
+  }
+}
