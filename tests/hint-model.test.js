@@ -31,6 +31,19 @@ eq(ctx.hintFor({ id: "trigger.capture", label: "Capture", kind: "menu", aliases:
 eq(ctx.hintFor({ id: "trigger.clip", label: "Emojis", kind: "action", aliases: [], action: "omarchy-shell shell summon omarchy.emojis" }, index, resolve), "Super + Ctrl + E", "panel match")
 eq(ctx.hintFor({ id: "x", label: "Nothing", kind: "action", aliases: [], action: "echo" }, index, resolve), "", "no match")
 
+eq(ctx.hintFor({ id: "system", label: "System", kind: "menu", aliases: [], action: "" },
+  ctx.buildIndex([{ chord: "SUPER + ESCAPE", desc: "System menu", type: "", cmd: "" }]), (r) => r), "Super + Esc", "function bind named <route> menu")
+
+eq(ctx.hintFor({ id: "apps", label: "Apps", kind: "menu", aliases: [], action: "" },
+  ctx.buildIndex([{ chord: "SUPER ALT + SPACE", desc: "Apps (with keybind hints)", type: "lua", cmd: 'hl.dsp.global("keybind-hint:apps")' }]), (r) => r), "Super + Alt + Space", "own app-grid bind")
+
+// Matching apps by window class and title
+const apps = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "app-hints.json"), "utf8"))
+eq(ctx.matchApp(apps, "", ""), null, "no window matches nothing")
+eq(ctx.matchApp(apps, "chromium", "x").name, "Browser", "browser class")
+eq(ctx.matchApp(apps, "foot", "nvim file.txt").name, "Neovim", "nvim by title")
+eq(ctx.matchApp(apps, "foot", "~/Work").name, "Terminal", "plain terminal")
+
 // App launcher
 const appIdx = ctx.buildIndex([
   { defaults: { browser: "firefox", terminal: "foot", editor: "nvim" } },

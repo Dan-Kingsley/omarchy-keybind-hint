@@ -77,10 +77,17 @@ function indexBind(bind) {
     if (m[1] === "menu") routes.push(m[2])
     else panels.push(m[2])
   }
+  // This plugin's own app grid stands in for the "apps" menu row.
+  if (/keybind-hint:apps/.test(cmd)) routes.push("apps")
   var menuRe = /omarchy-menu(?:\s+(?:toggle|summon|open))?\s+['"]?([A-Za-z0-9_.\-]+)/g
   while ((m = menuRe.exec(cmd))) routes.push(m[1])
   var panelRe = /omarchy-shell\s+shell\s+(?:toggle|summon)\s+['"]?([A-Za-z0-9_.\-]+)/g
   while ((m = panelRe.exec(cmd))) panels.push(m[1])
+
+  // A bind Hyprland only knows as a Lua function reports no command. Omarchy's
+  // menu binds are named "<Route> menu", which is enough to find the row.
+  var named = /^([A-Za-z-]+)(?: menu)$/.exec(String(bind.desc || ""))
+  if (!cmd && named) routes.push(named[1].toLowerCase())
 
   var launch = launchTokens(cmd, bind.type)
 
@@ -284,10 +291,11 @@ function matchApp(apps, windowClass, title) {
     var re = null
     var titleRe = null
     try {
-      re = new RegExp(apps[i].match, "i")
+      // An entry may match on the title alone; an empty class never matches.
+      if (apps[i].match) re = new RegExp(apps[i].match, "i")
       if (apps[i].matchTitle) titleRe = new RegExp(apps[i].matchTitle, "i")
     } catch (e) { continue }
-    if (re.test(cls) || (titleRe && titleRe.test(ttl))) return apps[i]
+    if ((re && cls && re.test(cls)) || (titleRe && ttl && titleRe.test(ttl))) return apps[i]
   }
   return null
 }
