@@ -613,10 +613,23 @@ Item {
   readonly property string keybindDataScript: decodeURIComponent(String(Qt.resolvedUrl("KeybindData.sh")).replace(/^file:\/\//, ""))
 
   function hintForEntry(entry) {
-    if (!root.showKeybindHints || !root.keybindIndex || !entry || entry.kind === "app") return ""
+    if (!root.showKeybindHints || !root.keybindIndex || !entry) return ""
+    if (entry.kind === "app") return root.appHintFor(entry)
     return HintModel.hintFor(entry, root.keybindIndex, function(route) {
       return MenuModel.resolveRoute(root.items, root.itemOrder, route)
     })
+  }
+
+  // App launcher rows: the chord that launches the same .desktop app.
+  function appHintFor(entry) {
+    var desktop = DesktopEntries.byId(String(entry.appId || ""))
+    if (!desktop) return ""
+    return HintModel.appHintFor({
+      id: String(desktop.id || entry.appId || ""),
+      name: String(desktop.name || entry.label || ""),
+      exec: String(desktop.execString || (desktop.command || []).join(" ")),
+      startupClass: String(desktop.startupClass || "")
+    }, root.keybindIndex)
   }
 
   // Rows already on screen pick their hint up when the bindings arrive.

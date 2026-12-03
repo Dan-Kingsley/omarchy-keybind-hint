@@ -10,6 +10,15 @@ set -u
 
 cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/omarchy"
 
+# The apps that "browser", "terminal" and "editor" binds resolve to, so the app
+# launcher can show Super + Shift + B next to the default browser only.
+default_of() { "$1" 2>/dev/null | head -n 1; }
+jq -n -c \
+  --arg browser "$(default_of omarchy-default-browser)" \
+  --arg terminal "$(default_of omarchy-default-terminal)" \
+  --arg editor "$(default_of omarchy-default-editor)" \
+  '{defaults: {browser: $browser, terminal: $terminal, editor: $editor}}'
+
 command -v omarchy-menu-keybindings >/dev/null 2>&1 || exit 0
 omarchy-menu-keybindings --print >/dev/null 2>&1 || true
 

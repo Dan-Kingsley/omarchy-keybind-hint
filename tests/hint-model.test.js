@@ -31,6 +31,25 @@ eq(ctx.hintFor({ id: "trigger.capture", label: "Capture", kind: "menu", aliases:
 eq(ctx.hintFor({ id: "trigger.clip", label: "Emojis", kind: "action", aliases: [], action: "omarchy-shell shell summon omarchy.emojis" }, index, resolve), "Super + Ctrl + E", "panel match")
 eq(ctx.hintFor({ id: "x", label: "Nothing", kind: "action", aliases: [], action: "echo" }, index, resolve), "", "no match")
 
+// App launcher
+const appIdx = ctx.buildIndex([
+  { defaults: { browser: "firefox", terminal: "foot", editor: "nvim" } },
+  { chord: "SUPER SHIFT + M", desc: "Music", type: "exec", cmd: "omarchy-launch-spotify" },
+  { chord: "SUPER SHIFT + T", desc: "Activity", type: "exec", cmd: "omarchy-launch-tui 'btop'" },
+  { chord: "SUPER SHIFT + B", desc: "Browser", type: "exec", cmd: "omarchy-launch-browser" },
+  { chord: "SUPER SHIFT + F", desc: "File manager", type: "exec", cmd: "omarchy-launch-nautilus" },
+  { chord: "SUPER SHIFT + Y", desc: "YouTube", type: "exec", cmd: "omarchy-launch-webapp 'https://youtube.com/'" },
+  { chord: "SUPER SHIFT + W", desc: "Omawrite", type: "exec", cmd: "uwsm-app -- omawrite" },
+])
+eq(ctx.appHintFor({ id: "spotify", name: "Spotify", exec: "spotify %U" }, appIdx), "Super + Shift + M", "app spotify")
+eq(ctx.appHintFor({ id: "btop", name: "btop++", exec: "btop" }, appIdx), "Super + Shift + T", "app tui")
+eq(ctx.appHintFor({ id: "firefox", name: "Firefox", exec: "firefox %u" }, appIdx), "Super + Shift + B", "default browser")
+eq(ctx.appHintFor({ id: "chromium", name: "Chromium", exec: "chromium" }, appIdx), "", "non-default browser")
+eq(ctx.appHintFor({ id: "org.gnome.Nautilus", name: "Files", exec: "nautilus --new-window" }, appIdx), "Super + Shift + F", "nautilus")
+eq(ctx.appHintFor({ id: "YouTube", name: "YouTube", exec: 'omarchy-launch-webapp "https://youtube.com/"' }, appIdx), "Super + Shift + Y", "webapp")
+eq(ctx.appHintFor({ id: "omawrite", name: "Omawrite", exec: "omawrite" }, appIdx), "Super + Shift + W", "uwsm-app")
+eq(ctx.launchBinds([{ chord: "SUPER SHIFT + M", desc: "Music", type: "exec", cmd: "omarchy-launch-spotify" }, { chord: "SUPER + K", desc: "Keybindings", type: "exec", cmd: "omarchy-menu-keybindings" }], 5), [["Super + Shift + M", "Music"]], "launchBinds")
+
 // Coverage report against the installed menu (informational).
 try {
   const menu = path.join(process.env.OMARCHY_PATH || "/usr/share/omarchy", "default/omarchy/omarchy-menu.jsonc")

@@ -82,8 +82,13 @@ function indexBind(bind) {
   var panelRe = /omarchy-shell\s+shell\s+(?:toggle|summon)\s+['"]?([A-Za-z0-9_.\-]+)/g
   while ((m = panelRe.exec(cmd))) panels.push(m[1])
 
+  var launch = launchTokens(cmd, bind.type)
+
   return {
     pretty: prettyChord(bind.chord),
+    desc: bind.desc || "",
+    isLaunch: launch.length > 0 || /omarchy-launch-|launch-or-focus|uwsm-app/.test(cmd),
+    launch: launch,
     length: String(bind.chord || "").split(" / ")[0].replace(/\s+/g, "").length,
     descKey: normalizeLabel(bind.desc),
     parts: bind.type === "lua" ? [] : commandParts(cmd),
@@ -93,15 +98,69 @@ function indexBind(bind) {
   }
 }
 
+// Launchers that open "the default X" rather than a named app.
+var GENERIC_LAUNCHERS = {
+  browser: 1, terminal: 1, editor: 1, tui: 1, webapp: 1, shell: 1, about: 1,
+  screensaver: 1, "config-editor": 1, "discord-community": 1, "or-focus": 1,
+  "or-focus-tui": 1, "or-focus-webapp": 1, "floating-terminal-with-presentation": 1
+}
+
+function firstWord(text) {
+  var word = String(text || "").trim().split(/\s+/)[0] || ""
+  return word.replace(/^.*\//, "").toLowerCase()
+}
+
+// The app names a bind opens: "omarchy-launch-spotify" -> spotify,
+// "omarchy-launch-tui 'btop'" -> btop, "uwsm-app -- omawrite" -> omawrite.
+// "browser", "terminal" and "editor" come back as "@browser" etc. and are
+// resolved against the user's defaults.
+function launchTokens(cmd, type) {
+  var out = []
+  if (type === "lua") return out
+  var parts = commandParts(cmd)
+  for (var i = 0; i < parts.length; i++) {
+    var m = /^omarchy-launch-([a-z0-9-]+)(.*)$/.exec(parts[i])
+    if (m) {
+      var name = m[1]
+      var rest = m[2]
+      var quoted = quotedStrings(rest)
+      if (name === "tui" || name === "or-focus-tui") {
+        if (quoted.length) out.push(firstWord(quoted[0]))
+      } else if (name === "or-focus") {
+        for (var q = 0; q < quoted.length; q++) out.push(firstWord(quoted[q]))
+      } else if (name === "browser" || name === "terminal" || name === "editor") {
+        out.push("@" + name)
+      } else if (name.indexOf("terminal-") === 0) {
+        out.push(name.slice("terminal-".length))
+      } else if (!GENERIC_LAUNCHERS[name]) {
+        out.push(name.replace(/-cwd$/, ""))
+      }
+      continue
+    }
+  }
+  // commandParts strips the "uwsm-app --" wrapper, so look for it on the raw
+  // command: "uwsm-app -- omawrite" opens omawrite.
+  var wrapped = /(?:^|\|\||&&|;)\s*(?:setsid\s+)?uwsm[- ]app\s+--\s+(\S+)/g
+  var w
+  while ((w = wrapped.exec(String(cmd || "")))) {
+    var word = firstWord(w[1])
+    if (word && word.indexOf("omarchy-") !== 0) out.push(word)
+  }
+  return out
+}
+
 function buildIndex(binds) {
   var list = []
   var byDesc = {}
+  var defaults = {}
   for (var i = 0; i < binds.length; i++) {
+    if (binds[i].defaults) { defaults = binds[i].defaults; continue }
+    if (!binds[i].chord) continue
     var b = indexBind(binds[i])
     list.push(b)
     if (b.descKey && (!byDesc[b.descKey] || b.length < byDesc[b.descKey].length)) byDesc[b.descKey] = b
   }
-  return { list: list, byDesc: byDesc }
+  return { list: list, byDesc: byDesc, defaults: defaults }
 }
 
 function escapeRegExp(text) {
@@ -150,6 +209,69 @@ function hintFor(entry, index, resolveRoute) {
     best = index.byDesc[name] || index.byDesc[name + "s"] || index.byDesc[name.replace(/s$/, "")] || null
   }
   return best ? best.pretty : ""
+}
+
+// ------------------------------------------------------------------- apps
+
+function appTokens(app) {
+  var tokens = {}
+  function add(text) {
+    var t = String(text || "").toLowerCase().replace(/\.desktop$/, "")
+    if (t.length >= 3) tokens[t] = 1
+    var segments = t.split(/[.\-_ ]+/)
+    for (var i = 0; i < segments.length; i++) if (segments[i].length >= 3) tokens[segments[i]] = 1
+  }
+  add(app.id)
+  add(app.name)
+  add(app.startupClass)
+  add(firstWord(app.exec))
+  return tokens
+}
+
+// The chord that launches this .desktop app, or "". `app` is
+// { id, name, exec, startupClass }.
+function appHintFor(app, index) {
+  if (!app || !index) return ""
+  var tokens = appTokens(app)
+  var exec = String(app.exec || "")
+  var best = null
+  for (var i = 0; i < index.list.length; i++) {
+    var b = index.list[i]
+    var hit = false
+    for (var l = 0; l < b.launch.length && !hit; l++) {
+      var token = b.launch[l]
+      if (token.charAt(0) === "@") {
+        var def = String((index.defaults || {})[token.slice(1)] || "").toLowerCase()
+        // A default may be an id or a bare command (firefox, foot, nvim).
+        hit = def.length >= 3 && !!tokens[def.replace(/\.desktop$/, "")]
+      } else {
+        hit = !!tokens[token]
+      }
+    }
+    // Web apps: the .desktop Exec carries the same URL as the bind.
+    for (var s = 0; s < b.strings.length && !hit; s++) {
+      if (/^https?:\/\//.test(b.strings[s]) && exec.indexOf(b.strings[s]) !== -1) hit = true
+    }
+    if (hit && (!best || b.length < best.length)) best = b
+  }
+  return best ? best.pretty : ""
+}
+
+// Binds that open apps, for the hold-Super card.
+function launchBinds(binds, limit) {
+  var out = []
+  var seen = {}
+  for (var i = 0; i < binds.length && out.length < limit; i++) {
+    var b = binds[i]
+    if (!b.chord || b.type === "lua" || !b.desc) continue
+    var cmd = String(b.cmd || "")
+    if (!/omarchy-launch-|launch-or-focus|uwsm-app/.test(cmd)) continue
+    var key = normalizeLabel(b.desc)
+    if (seen[key]) continue
+    seen[key] = true
+    out.push([prettyChord(b.chord), b.desc])
+  }
+  return out
 }
 
 // ---------------------------------------------------------------- context

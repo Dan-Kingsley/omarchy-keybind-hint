@@ -13,7 +13,7 @@ import "HintModel.js" as HintModel
 //
 // Hyprland owns the keyboard, so the shell cannot see a bare Super press by
 // itself. This service registers three Hyprland global shortcuts, and
-// keybind-hint.lua (loaded from the user's bindings.lua) fires them. The hook
+// keybind-hint.lua fires them; InstallHook.sh makes the user's bindings.lua load it. The hook
 // is deliberately not injected at runtime: re-binding keys in a live compositor
 // with `hyprctl eval` crashed Hyprland.
 //   down   - Super pressed
@@ -42,6 +42,7 @@ Item {
   property var userApps: []
   readonly property var matchedApp: HintModel.matchApp(userApps.concat(bundledApps), windowClass, windowTitle)
   readonly property var omarchyHints: HintModel.windowBinds(binds, 10)
+  readonly property var launchHints: HintModel.launchBinds(binds, 12)
 
   function localPath(file) {
     return decodeURIComponent(String(Qt.resolvedUrl(file)).replace(/^file:\/\//, ""))
@@ -54,6 +55,24 @@ Item {
     } catch (e) {
       return []
     }
+  }
+
+  // ------------------------------------------------------------- app grid
+  //
+  // Omarchy's app grid with the launch chord on each tile. Hyprland's
+  // Super + Alt + Space still opens the stock grid unless keybind-hint.lua
+  // is loaded, which points it here. The app list comes through the shell's
+  // app-library capability, which a plugin of the menu kind receives.
+  AppGrid {
+    id: appGrid
+    appLibrary: root.shell ? root.shell.appLibrary : null
+  }
+
+  GlobalShortcut {
+    appid: root.appId
+    name: "apps"
+    description: "Toggle the app grid with keybind hints"
+    onPressed: appGrid.toggle()
   }
 
   // ------------------------------------------------------------ lifecycle
@@ -151,6 +170,19 @@ Item {
 
   // ----------------------------------------------------------------- data
 
+  // One-time and idempotent: makes Hyprland load keybind-hint.lua from the
+  // user's bindings.lua (see InstallHook.sh). Does nothing once the block is
+  // there, or if the user opted out.
+  Process {
+    id: hookInstaller
+    command: ["bash", root.localPath("InstallHook.sh")]
+  }
+
+  Component.onCompleted: {
+    hookInstaller.running = true
+    root.loadBinds()
+  }
+
   function loadBinds() {
     if (bindProc.running) return
     bindProc.fresh = []
@@ -219,7 +251,7 @@ Item {
       readonly property int pad: Commons.Style.space(20)
       readonly property int columnWidth: Commons.Style.space(300)
 
-      width: pad * 2 + columnWidth * 2 + Commons.Style.space(32)
+      width: pad * 2 + columnWidth * 3 + Commons.Style.space(32) * 2
       height: pad * 2 + header.implicitHeight + Commons.Style.space(14) + Math.max(appColumn.implicitHeight, omarchyColumn.implicitHeight) + Commons.Style.space(14) + footer.implicitHeight
       radius: Commons.Style.cornerRadius
       color: Commons.Color.menu.background
@@ -263,6 +295,14 @@ Item {
             title: "Omarchy windows"
             rows: root.omarchyHints
             emptyText: "Keybindings not loaded yet."
+          }
+
+          HintColumn {
+            Layout.preferredWidth: card.columnWidth
+            Layout.alignment: Qt.AlignTop
+            title: "Launch apps"
+            rows: root.launchHints
+            emptyText: "No app-launching keybinds found."
           }
         }
 

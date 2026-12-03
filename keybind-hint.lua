@@ -34,3 +34,8 @@ hl.on("input.keyboard.key", function(...)
     fire("cancel")
   end
 end)
+
+-- Open the app grid that shows each app's chord instead of the stock one.
+-- Remove this line to keep the stock grid on Super + Alt + Space.
+hl.unbind("SUPER + ALT + SPACE")
+hl.bind("SUPER + ALT + SPACE", hl.dsp.global(id .. ":apps"), { description = "Apps (with keybind hints)" })
