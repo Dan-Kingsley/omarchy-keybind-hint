@@ -11,7 +11,7 @@
 # Opt out by creating ~/.config/omarchy/keybind-hint/no-auto-hook.
 set -euo pipefail
 
-id="io.github.dankingsley.keybind-hint"
+id="io.github.dan-kingsley.keybind-hint"
 config="$HOME/.config/hypr/bindings.lua"
 begin="-- >>> keybind-hint (managed by the Keybind Hint plugin)"
 end="-- <<< keybind-hint"

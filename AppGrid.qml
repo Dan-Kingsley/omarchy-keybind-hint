@@ -55,7 +55,7 @@ Item {
 
   // ----------------------------------------------------- keybind hints
   //
-  // Added by io.github.dankingsley.keybind-hint: each tile shows the chord
+  // Added by io.github.dan-kingsley.keybind-hint: each tile shows the chord
   // that launches the same app, so the grid teaches the keys.
   property var keybindIndex: null
   readonly property string keybindDataScript: decodeURIComponent(String(Qt.resolvedUrl("KeybindData.sh")).replace(/^file:\/\//, ""))

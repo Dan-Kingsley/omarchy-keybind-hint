@@ -16,7 +16,7 @@ The stock dock grid is untouched. This plugin ships its own copy of the grid wit
 omarchy plugin add <git-url-of-this-repo> --enable
 ```
 
-Or copy this folder to `~/.config/omarchy/plugins/io.github.dankingsley.keybind-hint/` and run `omarchy plugin enable io.github.dankingsley.keybind-hint`.
+Or copy this folder to `~/.config/omarchy/plugins/io.github.dan-kingsley.keybind-hint/` and run `omarchy plugin enable io.github.dan-kingsley.keybind-hint`.
 
 The plugin replaces the built-in Omarchy menu with a patched copy (it is declared as a clone of `omarchy.menu`), so the menu keeps working while the plugin is enabled.
 
@@ -25,7 +25,7 @@ The plugin replaces the built-in Omarchy menu with a patched copy (it is declare
 Hyprland owns the keyboard, so it has to tell the shell when Super is held. On first run the plugin adds one marked block to `~/.config/hypr/bindings.lua` that loads `keybind-hint.lua`, keeps a one-time backup at `bindings.lua.keybind-hint.bak`, and reloads Hyprland's config. The block is skipped if the plugin is removed. The same hook points `Super + Alt + Space` at this plugin's app grid.
 
 - Opt out: create `~/.config/omarchy/keybind-hint/no-auto-hook` before enabling.
-- Undo: `~/.config/omarchy/plugins/io.github.dankingsley.keybind-hint/InstallHook.sh --remove`
+- Undo: `~/.config/omarchy/plugins/io.github.dan-kingsley.keybind-hint/InstallHook.sh --remove`
 
 The plugin never injects binds into a running Hyprland: doing that with `hyprctl eval` crashed the compositor during development.
 
@@ -62,7 +62,7 @@ Omarchy 4.5 or later, Hyprland with the Lua config, `bash`, `jq`, `hyprctl`. Not
 ## Removal
 
 ```bash
-omarchy plugin remove io.github.dankingsley.keybind-hint
+omarchy plugin remove io.github.dan-kingsley.keybind-hint
 ```
 
 Run `InstallHook.sh --remove` first (before removing) to take the block out of `~/.config/hypr/bindings.lua`; a block left behind is harmless.
@@ -73,4 +73,6 @@ Run `InstallHook.sh --remove` first (before removing) to take the block out of `
 
 ## License
 
-MIT
+MIT. See [LICENSE](LICENSE).
+
+`Menu.qml`, `MenuModel.js` and `AppGrid.qml` are modified copies of files from Omarchy, which is also MIT licensed. They remain under Omarchy's copyright and licence terms; the changes made here are under the licence above.

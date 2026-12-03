@@ -606,7 +606,7 @@ Item {
 
   // ----------------------------------------------------- keybind hints
   //
-  // Added by io.github.dankingsley.keybind-hint: each row shows the Hyprland
+  // Added by io.github.dan-kingsley.keybind-hint: each row shows the Hyprland
   // chord that does the same job, so the menu teaches the keys it replaces.
   property var keybindIndex: null
   property bool showKeybindHints: true
