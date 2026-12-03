@@ -42,7 +42,6 @@ Item {
   property var userApps: []
   readonly property var matchedApp: HintModel.matchApp(userApps.concat(bundledApps), windowClass, windowTitle)
   readonly property var omarchyHints: HintModel.windowBinds(binds, 10)
-  readonly property var launchHints: HintModel.launchBinds(binds, 12)
 
   function localPath(file) {
     return decodeURIComponent(String(Qt.resolvedUrl(file)).replace(/^file:\/\//, ""))
@@ -251,7 +250,7 @@ Item {
       readonly property int pad: Commons.Style.space(20)
       readonly property int columnWidth: Commons.Style.space(300)
 
-      width: pad * 2 + columnWidth * 3 + Commons.Style.space(32) * 2
+      width: pad * 2 + columnWidth * 2 + Commons.Style.space(32)
       height: pad * 2 + header.implicitHeight + Commons.Style.space(14) + Math.max(appColumn.implicitHeight, omarchyColumn.implicitHeight) + Commons.Style.space(14) + footer.implicitHeight
       radius: Commons.Style.cornerRadius
       color: Commons.Color.menu.background
@@ -295,14 +294,6 @@ Item {
             title: "Omarchy windows"
             rows: root.omarchyHints
             emptyText: "Keybindings not loaded yet."
-          }
-
-          HintColumn {
-            Layout.preferredWidth: card.columnWidth
-            Layout.alignment: Qt.AlignTop
-            title: "Launch apps"
-            rows: root.launchHints
-            emptyText: "No app-launching keybinds found."
           }
         }
 

@@ -4,7 +4,7 @@ An Omarchy shell plugin that helps you use the keyboard instead of the menu.
 
 - **Menu hints.** Every Omarchy menu row that has a Hyprland keybind shows it on the right (`Capture   Super + Ctrl + C`). The chords are read from your live bindings, so remaps in `~/.config/hypr/bindings.lua` show up.
 - **App rows.** When the menu lists apps (searching, for example), each app that has a launch keybind shows it, e.g. `Spotify   Super + Shift + M`. "Browser", "terminal" and "editor" binds match your configured defaults only.
-- **Hold Super.** Hold Super alone for 2 seconds (no other key, no mouse movement) and a card lists shortcuts for the focused app, such as `Alt + ←` for back in a browser, next to Omarchy's window controls and a list of the keybinds that launch apps. Release Super to close it.
+- **Hold Super.** Hold Super alone for 2 seconds (no other key, no mouse movement) and a card lists shortcuts for the focused app, such as `Alt + ←` for back in a browser, next to Omarchy's window controls. Release Super to close it.
 
 ### Not covered
 
