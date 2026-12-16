@@ -51,6 +51,7 @@ const appIdx = ctx.buildIndex([
   { chord: "SUPER SHIFT + T", desc: "Activity", type: "exec", cmd: "omarchy-launch-tui 'btop'" },
   { chord: "SUPER SHIFT + B", desc: "Browser", type: "exec", cmd: "omarchy-launch-browser" },
   { chord: "SUPER SHIFT + F", desc: "File manager", type: "exec", cmd: "omarchy-launch-nautilus" },
+  { chord: "SUPER SHIFT + M", desc: "Mantle", type: "exec", cmd: "omarchy-launch-or-focus-webapp mantle https://mantle.example.org" },
   { chord: "SUPER SHIFT + Y", desc: "YouTube", type: "exec", cmd: "omarchy-launch-webapp 'https://youtube.com/'" },
   { chord: "SUPER SHIFT + W", desc: "Omawrite", type: "exec", cmd: "uwsm-app -- omawrite" },
 ])
@@ -59,6 +60,7 @@ eq(ctx.appHintFor({ id: "btop", name: "btop++", exec: "btop" }, appIdx), "Super 
 eq(ctx.appHintFor({ id: "firefox", name: "Firefox", exec: "firefox %u" }, appIdx), "Super + Shift + B", "default browser")
 eq(ctx.appHintFor({ id: "chromium", name: "Chromium", exec: "chromium" }, appIdx), "", "non-default browser")
 eq(ctx.appHintFor({ id: "org.gnome.Nautilus", name: "Files", exec: "nautilus --new-window" }, appIdx), "Super + Shift + F", "nautilus")
+eq(ctx.appHintFor({ id: "Mantle", name: "Mantle", exec: 'omarchy-launch-webapp "https://mantle.example.org"' }, appIdx), "Super + Shift + M", "bare-url webapp")
 eq(ctx.appHintFor({ id: "YouTube", name: "YouTube", exec: 'omarchy-launch-webapp "https://youtube.com/"' }, appIdx), "Super + Shift + Y", "webapp")
 eq(ctx.appHintFor({ id: "omawrite", name: "Omawrite", exec: "omawrite" }, appIdx), "Super + Shift + W", "uwsm-app")
 eq(ctx.launchBinds([{ chord: "SUPER SHIFT + M", desc: "Music", type: "exec", cmd: "omarchy-launch-spotify" }, { chord: "SUPER + K", desc: "Keybindings", type: "exec", cmd: "omarchy-menu-keybindings" }], 5), [["Super + Shift + M", "Music"]], "launchBinds")

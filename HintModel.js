@@ -57,7 +57,11 @@ function quotedStrings(text) {
   var out = []
   var re = /["']([^"']+)["']/g
   var m
-  while ((m = re.exec(String(text || "")))) out.push(m[1])
+  var src = String(text || "")
+  while ((m = re.exec(src))) out.push(m[1])
+  // Web-app binds often pass the URL bare: launch-or-focus-webapp name https://x
+  var bare = /(?:^|\s)(https?:\/\/[^\s"']+)/g
+  while ((m = bare.exec(src))) if (out.indexOf(m[1]) === -1) out.push(m[1])
   return out
 }
 
