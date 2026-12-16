@@ -20,11 +20,14 @@ jq -n -c \
   '{defaults: {browser: $browser, terminal: $terminal, editor: $editor}}'
 
 command -v omarchy-menu-keybindings >/dev/null 2>&1 || exit 0
-omarchy-menu-keybindings --print >/dev/null 2>&1 || true
 
-records=$(ls -t "$cache_dir"/keybindings-*.records 2>/dev/null | head -n 1)
+# --records is keyed on the hash of the Hyprland binds and every Lua config
+# file, so it is rebuilt whenever the user's bindings change and never stale.
+records=$(mktemp)
+trap 'rm -f "$records"' EXIT
+omarchy-menu-keybindings --records >"$records" 2>/dev/null || true
 
-if [[ -n $records && -s $records ]]; then
+if [[ -s $records ]]; then
   # "<chords padded>  → <description>\t<type>\t<command>"
   jq -R -c '
     split("\t") as $f

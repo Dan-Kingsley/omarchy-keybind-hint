@@ -166,7 +166,7 @@ Item {
   }
 
   function loadBinds() {
-    if (bindProc.running) return
+    if (bindProc.running) { bindProc.rerun = true; return }
     bindProc.fresh = []
     bindProc.command = ["bash", root.localPath("KeybindData.sh")]
     bindProc.running = true
@@ -175,12 +175,31 @@ Item {
   Process {
     id: bindProc
     property var fresh: []
+    property bool rerun: false
     stdout: SplitParser {
       onRead: function(line) {
         try { bindProc.fresh.push(JSON.parse(line)) } catch (e) {}
       }
     }
-    onExited: if (fresh.length > 0) root.binds = fresh
+    onExited: {
+      if (fresh.length > 0) root.binds = fresh
+      if (rerun) { rerun = false; root.loadBinds() }
+    }
+  }
+
+  // Re-read the binds when Hyprland reloads its config, so edits to
+  // bindings.lua show up even while a card or menu is already open.
+  Timer {
+    id: bindReloadTimer
+    interval: 400
+    onTriggered: root.loadKeybinds()
+  }
+
+  Connections {
+    target: Hyprland
+    function onRawEvent(event) {
+      if (event && String(event.name) === "configreloaded") bindReloadTimer.restart()
+    }
   }
 
   FileView {
